@@ -1,0 +1,128 @@
+# 📥 Install in LM Studio
+
+[← Back to README](../README.md)
+
+Full setup for the speed tool: the three files, the `mcp.json` entry, restart rules, and how to use it.
+
+> **Not LM Studio-only.** This guide covers LM Studio (the host tested live). The same stdio entry works in Bionic, DSH, OpenCode, Claude Desktop, and any MCP host — add it to that host's MCP config. For `measure_speed` on another host, change the API URL in `tok-speed.py` to that host's API (`localhost:1235` for Bionic). `gguf_preflight` needs no URL change. See the [Works with](../README.md#works-with) table in the README.
+
+---
+
+## 1. Put the three files in LM Studio's own folder
+
+On the reference PC, the final home — chosen so the files are safe from accidental deletion — is directly inside LM Studio's user-data folder:
+
+```text
+C:\Users\<you>\.lmstudio\
+├── model-tools-mcp.py      ← MCP server v1.1.5
+├── tok-speed.py            ← speed measurement v1.3
+└── tok-speed-history.json  ← previous runs (pre-seeded with the 17.74 run)
+```
+
+All three together. The server looks for the script next to itself first. If the script is missing, the tool does not crash silently — it reports that the script was not found.
+
+The history file is optional: without it, the first run says "No previous run yet — this is the first measurement" and the comparison starts from the second run. The pre-seeded copy already holds the 17.74 tok/s run from 2026-12-04, so the first new run compares to that one straight away. Each run appends itself to the history (newest 20 kept).
+
+> [!NOTE]
+> The filenames stay the default names always — `model-tools-mcp.py`, `tok-speed.py`. The version goes **inside** the file only (`SERVER_VERSION`, `VERSION`), never in the filename. A versioned filename breaks `mcp.json`, which points to the exact default path, and the server will not start.
+
+> [!NOTE]
+> An optional environment variable, `MODEL_TOOLS_DIR`, can point the server at a different folder for the script. In the normal setup it is not needed, because the script sits next to the server.
+
+---
+
+## 2. Add the server to `mcp.json`
+
+Add only this entry to LM Studio's `mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "model-tools": {
+      "command": "python",
+      "args": [
+        "C:/Users/<you>/.lmstudio/model-tools-mcp.py"
+      ]
+    }
+  }
+}
+```
+
+> [!WARNING]
+> **Use forward slashes in the path inside JSON.** Writing the Windows path with backslashes breaks on this folder: the `\.` in `.lmstudio` becomes `\.` after a backslash is stripped in a copy, and `\.` is an invalid JSON escape ("bad escaped character"). `C:/Users/<you>/.lmstudio/model-tools-mcp.py` is valid JSON, and Python on Windows accepts forward slashes.
+
+Two other setup lessons from the reference PC:
+
+- **Bare `python` depends on PATH.** If LM Studio cannot find Python even though PowerShell can, use the full interpreter path in `command` instead — the same fix that was needed for the Serena MCP entry on this machine, which uses a full path to `uvx.exe`.
+- **Enable only the MCP servers the current task needs.** Every enabled server's tool definitions are injected into every prompt. Enabling a dozen servers costs thousands of context tokens on every message, leaving less room for the conversation. Model Tools is light — two tools — but the rule applies to the whole `mcp.json`.
+
+> [!WARNING]
+> **Publish only the `model-tools` entry from `mcp.json`.** A full working `mcp.json` contains other servers and, in at least one case on the reference PC, an authorization token in a header. Never commit a full `mcp.json`, a token, or any other credential.
+
+---
+
+## 3. Restart LM Studio — only when the server file changes
+
+Restart LM Studio so it starts the server. There is nothing else to start, and nothing runs on its own: **MCP tools never call themselves.** The model calls a tool when you ask, or when it decides a request matches the tool. Nothing is measured in the background.
+
+Restart rules, because the files behave differently:
+
+- **Replacing `tok-speed.py`: no restart needed.** The server runs it fresh as a subprocess on every call, so a new script takes effect immediately.
+- **Replacing `tok-speed-history.json`: no restart needed.** The script reads it fresh on every run.
+- **Replacing `model-tools-mcp.py` (the server itself): fully quit LM Studio and relaunch it.** The server is a long-running process; a changed server file only loads when LM Studio starts it again. Close the window **and** right-click the tray icon → Quit, then reopen LM Studio.
+
+---
+
+## How to use it
+
+### In LM Studio chat — measure the loaded model
+
+A working model must be loaded in your host to power the agent — and for `measure_speed`, that loaded model is the one being measured. Ask for the speed:
+
+```text
+Use the measure_speed tool to measure the speed of the model currently loaded in LM Studio, and report the result exactly as the tool returns it.
+```
+
+The tool runs a fresh 150-token generation through the local API and returns the report: the numbers, the comparison to your previous run of the same model, and the bar graph, as one pre-formatted block the model copies exactly.
+
+> [!NOTE]
+> **Report the "Tokens per second" value exactly as shown.** Do not estimate it, calculate it yourself, or round it from the generated text. And never ask the model for its own tok/s — it hallucinates the number.
+
+### On the command line — speed also runs standalone
+
+Measure from PowerShell, no MCP host needed:
+
+```powershell
+python "C:\Users\<you>\.lmstudio\tok-speed.py"
+```
+
+Useful `tok-speed.py` options:
+
+| Option | Default | What it does |
+|---|---|---|
+| `prompt` (positional) | The standard 300-word test prompt | Measure a different prompt instead |
+| `--server URL` | `http://localhost:1234` | LM Studio API base URL — change it for another host (`http://localhost:1235` for Bionic) |
+| `--model ID` | Whatever LM Studio has loaded | Measure a specific model id |
+| `--max-tokens N` | `150` | Cap the measured generation (`0` = no cap, direct runs only — the MCP tool always uses the cap) |
+
+Exit codes for `tok-speed.py`: `0` = measured OK, `1` = could not reach LM Studio or no model loaded.
+
+The standard prompt is always the same, so runs compare fairly:
+
+```text
+write me a 300 world long paragraph about AI impact in future!
+```
+
+("world" is the test prompt's own word — kept as-is so every run measures the same thing.)
+
+---
+
+## Requirements
+
+- Python 3.8 or newer (the reference PC resolves `python` to Python 3.15, with 3.12 and 3.14 also present)
+- LM Studio open, with a model loaded and the local server running (Local Server in the left sidebar — **not** a "Developer tab")
+- Nothing else — no `pip install`, no dependencies, no accounts
+
+---
+
+[← Back to README](../README.md)
