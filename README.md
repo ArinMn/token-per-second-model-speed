@@ -151,6 +151,18 @@ Use the measure_speed tool to measure the speed of the model currently loaded in
 
 The tool runs a fresh 150-token generation and returns the report. **Report the "Tokens per second" value exactly as shown — do not estimate it, calculate it yourself, or round it from the generated text.** And never ask the model for its own tok/s: it hallucinates the number.
 
+## 📋 Copy-paste this message
+
+Copy this exactly into your chat. It is the message that makes the model call the `measure_speed` tool and report the real number:
+
+```text
+Use the measure_speed tool to measure the speed of the model currently loaded in LM Studio, and report the result exactly as the tool returns it.
+```
+
+> **Do not** ask the model for its own tok/s — it hallucinates a number. The number in the tool output is the answer. The tool measures a fresh generation every time; it cannot report the speed of a past chat message.
+
+---
+
 ---
 
 ## Example output
