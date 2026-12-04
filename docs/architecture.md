@@ -8,19 +8,13 @@ How the speed tool works: the architecture, the algorithm, the history file, and
 
 ## Architecture
 
-```mermaid
-flowchart TD
-    classDef you fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#0d47a1,font-size:16px,font-weight:bold
-    classDef model fill:#fff3e0,stroke:#ef6c00,stroke-width:2px,color:#e65100,font-size:16px,font-weight:bold
-    classDef server fill:#ede7f6,stroke:#6a1b9a,stroke-width:2px,color:#4a148c,font-size:16px,font-weight:bold
-    classDef script fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1b5e20,font-size:16px,font-weight:bold
-    classDef api fill:#fce4ec,stroke:#c62828,stroke-width:2px,color:#880e4f,font-size:16px,font-weight:bold
+![Token Per Second Model Speed – 5 Steps](https://raw.githubusercontent.com/ArinMn/token-per-second-model-speed/main/docs/images/how-it-works.svg)
 
-    U(("👤 You<br/>In Your MCP Host")):::you --> M(("🧠 Model<br/>In Your Host")):::model
-    M -->|"Tools Call<br/>Stdio JSON-RPC"| S(("Model Tools MCP<br/>Server v1.1.5")):::server
-    S -->|"Subprocess"| P(("Tok Speed Py<br/>v1.3")):::script
-    P -->|"Streams Chat<br/>Completions"| A(("LM Studio API<br/>Localhost 1234")):::api
-```
+1. **You** — ask in your MCP host.
+2. **Model** — in your host, calls the tool.
+3. **MCP Server** — model-tools-mcp v1.1.5, over stdio JSON-RPC.
+4. **Speed script** — `tok-speed.py` v1.3, runs as a subprocess.
+5. **LM Studio API** — streams chat completions from localhost:1234.
 
 The server speaks MCP over **stdio** (newline-delimited JSON-RPC, protocol `2024-11-05`) — exactly what any MCP host expects from an MCP entry. It is pure Python standard library: no packages to install, no API keys. Its only network call is to your own machine's LM Studio API at `http://localhost:1234`. It only starts the one script it wraps (`tok-speed.py`), in the same folder as itself.
 
@@ -39,20 +33,15 @@ The tool description in the server tells the calling model the same thing, in pl
 
 ## The measurement algorithm
 
-```mermaid
-flowchart TD
-    classDef start fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#0d47a1,font-size:16px,font-weight:bold
-    classDef check fill:#fff8e1,stroke:#f9a825,stroke-width:2px,color:#f57f17,font-size:16px,font-weight:bold
-    classDef ok fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1b5e20,font-size:16px,font-weight:bold
-    classDef report fill:#ede7f6,stroke:#6a1b9a,stroke-width:2px,color:#4a148c,font-size:16px,font-weight:bold
+![Token Per Second Model Speed – 7 Steps](https://raw.githubusercontent.com/ArinMn/token-per-second-model-speed/main/docs/images/algorithm.svg)
 
-    A(("📤 Send Prompt<br/>300 Word Test")):::start --> B(("⏱️ Start Timer<br/>Stream Reply")):::check
-    B --> C(("🪙 First Token<br/>Any Kind Counts")):::check
-    C --> D(("📥 Count Tokens<br/>Usage From API")):::ok
-    D --> E(("🧮 Tok Per Second<br/>Tokens ÷ Seconds")):::ok
-    E --> F(("📊 Compare To<br/>Previous Run")):::report
-    F --> G(("📈 Draw Bar Graph<br/>Show Whole Report")):::report
-```
+1. **Send prompt** — the 300-word test prompt.
+2. **Start timer** — stream the reply.
+3. **First token** — any kind counts (answer or reasoning).
+4. **Count tokens** — usage from the API.
+5. **Tok per second** — tokens ÷ seconds.
+6. **Compare to previous run** — from the history file.
+7. **Draw bar graph** — show the whole report exactly.
 
 ### Measure sequence
 
