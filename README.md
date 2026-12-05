@@ -48,6 +48,8 @@ A tiny MCP server for any MCP host with two tools: `measure_speed` and `gguf_pre
 
 **Measure it, don't guess it.**
 
+⚠️ **Never download models from LM Studio Community** — those downloads get corrupted with LM Studio and crash the system on load; download the same model from Hugging Face directly from the publisher instead.
+
 ---
 
 ## How it works
@@ -90,8 +92,11 @@ Live result for **TwIL-8B** on the reference PC — RTX 3070 8 GB, 32 GB RAM —
 | 2026-12-04 14:08 PST | 150 | 8.26 s | — *(see note)* | **18.15** |
 | 2026-12-04 14:17 PST | 150 | 9.34 s | 2.38 s | **16.06** |
 | 2026-12-04 14:23 PST | 150 | 9.36 s | 2.23 s | **16.02** |
+| 2026-12-04 15:56 PST | 150 | 7.33 s | 2.58 s | **20.45** |
 
 The second run compared itself to the first: **+0.41 tok/s (+2.3%) 🚀 Faster!** The speed then settled around **16 tok/s** (16.06 → 16.02, −0.3% — essentially the same run twice). More results, including the broken 526-second run that taught us what not to trust: [docs/measured-results.md](docs/measured-results.md).
+
+The 15:56 run then broke the plateau: on the max-stable config (40 of 40 offload, context 131,072, Q8_0 KV, KV offload OFF, Flash Attention ON, MTP 3) TwIL-8B measured **20.45 tok/s** — +4.43 tok/s (+27.7%) over the previous 16.02 run, the fastest yet. Full config: [docs/measured-results.md](docs/measured-results.md).
 
 > [!NOTE]
 > The 14:08 run shows time to first token as "n/a" — v1.2 only watched the answer text, and TwIL-8B streams its thinking tokens first. **v1.3 fixes that**: it counts the first token of any kind, and the 14:17 run confirms it live — 2.38 s to first token. See [Fix history](docs/fix-history.md).
