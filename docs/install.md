@@ -2,9 +2,18 @@
 
 [← Back to README](../README.md)
 
-Full setup for the speed tool: the three files, the `mcp.json` entry, restart rules, and how to use it.
+*Full setup for the speed tool: the three files, the `mcp.json` entry, restart rules, and how to use it.*
 
 > **Not LM Studio-only.** This guide covers LM Studio (the host tested live) and Bionic 1.2.4 build 8 (also tested live — see [Bionic setup](#bionic-setup) below). The same stdio entry works in DSH, OpenCode, Claude Desktop, and any MCP host — add it to that host's MCP config. For `measure_speed` on another host, set the API URL through the `MODEL_TOOLS_SERVER` env var in the entry's `env` (server v1.1.6 reads it and passes it to `tok-speed.py`) — do not edit any file. `gguf_preflight` needs no URL change. See the [Works with](../README.md#works-with) table in the README.
+
+## Setup at a glance
+
+| Step | What | Restart? |
+|---|---|---|
+| 1 | Put the three files in LM Studio's own folder | No |
+| 2 | Add the `model-tools` entry to `mcp.json` | Yes — fully quit and relaunch LM Studio |
+| 3 | Replace `tok-speed.py` or the history file later | No — read fresh on every call |
+| 3 | Replace `model-tools-mcp.py` itself later | Yes — fully quit and relaunch |
 
 ---
 
@@ -67,9 +76,11 @@ Restart LM Studio so it starts the server. There is nothing else to start, and n
 
 Restart rules, because the files behave differently:
 
-- **Replacing `tok-speed.py`: no restart needed.** The server runs it fresh as a subprocess on every call, so a new script takes effect immediately.
-- **Replacing `tok-speed-history.json`: no restart needed.** The script reads it fresh on every run.
-- **Replacing `model-tools-mcp.py` (the server itself): fully quit LM Studio and relaunch it.** The server is a long-running process; a changed server file only loads when LM Studio starts it again. Close the window **and** right-click the tray icon → Quit, then reopen LM Studio.
+| File changed | Restart LM Studio? |
+|---|---|
+| `tok-speed.py` | No — the server runs it fresh as a subprocess on every call, so a new script takes effect immediately |
+| `tok-speed-history.json` | No — the script reads it fresh on every run |
+| `model-tools-mcp.py` (the server itself) | Yes — fully quit LM Studio and relaunch it. The server is a long-running process; a changed server file only loads when LM Studio starts it again. Close the window **and** right-click the tray icon → Quit, then reopen LM Studio. |
 
 ---
 
@@ -121,6 +132,12 @@ write me a 300 world long paragraph about AI impact in future!
 
 Bionic 1.2.4 build 8 is the latest version tested — **both** tools are confirmed live there. MCPs and skills are **not shared** between LM Studio and Bionic: each app has its own config (LM Studio: `mcp.json`; Bionic: `ng-mcp.json`), so the server must be added to Bionic separately.
 
+| Step | What | Restart? |
+|---|---|---|
+| 1 | Put the same three files in LM Studio's own folder | No |
+| 2 | Add the `model-tools` entry to Bionic's `ng-mcp.json` | Yes — fully quit and relaunch Bionic |
+| 3 | Check the server is listed and enabled in Bionic's MCP settings | Before testing |
+
 ### 1. Put the same three files in LM Studio's own folder
 
 ```text
@@ -164,9 +181,11 @@ Bionic only reads `ng-mcp.json` at startup: close the window **and** check Task 
 
 Restart rules, because the files behave differently:
 
-- **Replacing `tok-speed.py`: no restart needed.** The server runs it fresh as a subprocess on every call, so a new script takes effect immediately.
-- **Replacing `tok-speed-history.json`: no restart needed.** The script reads it fresh on every run.
-- **Replacing `model-tools-mcp.py` (the server itself): fully quit Bionic and relaunch it.** The server is a long-running process; a changed server file only loads when Bionic starts it again.
+| File changed | Restart Bionic? |
+|---|---|
+| `tok-speed.py` | No — the server runs it fresh as a subprocess on every call, so a new script takes effect immediately |
+| `tok-speed-history.json` | No — the script reads it fresh on every run |
+| `model-tools-mcp.py` (the server itself) | Yes — fully quit Bionic and relaunch it. The server is a long-running process; a changed server file only loads when Bionic starts it again. |
 
 ### How to use it in Bionic chat
 
