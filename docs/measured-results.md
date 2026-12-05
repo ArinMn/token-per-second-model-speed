@@ -14,10 +14,50 @@ Live speeds from the reference PC — RTX 3070 8 GB, 32 GB RAM, LM Studio 0.4.30
 | 2026-12-04 14:08 PST | 150 | 8.26 s | n/a (v1.2, see below) | **18.15** |
 | 2026-12-04 14:17 PST | 150 | 9.34 s | 2.38 s | **16.06** |
 | 2026-12-04 14:23 PST | 150 | 9.36 s | 2.23 s | **16.02** |
+| 2026-12-04 15:56 PST | 150 | 7.33 s | 2.58 s | **20.45** |
 
 The second run compared itself to the first: **+0.41 tok/s (+2.3%) 🚀 Faster!** The speed then settled around **16 tok/s**: the 14:17 run measured 16.06 (TTFT 2.38 s — the v1.3 fix working, no longer "n/a"), and the 14:23 run measured 16.02 (TTFT 2.23 s), a change of −0.04 tok/s (−0.3%), essentially the same run twice. That stability is what you want from a measurement. Both runs used the same standard prompt, the same 150-token cap, and the same model (`twil-8b`, the TwIL-8B Q4_K_M file at `C:/Users/<you>/.lmstudio/models/webAI-Official/TwIL-8B/TwIL-8B-Q4_K_M-balanced.gguf`).
 
 The 14:08 run is the full report in [Example output](example-output.md). Its time to first token shows "n/a" because v1.2 only watched the answer text and TwIL-8B streams its thinking tokens first — fixed in v1.3.
+
+## The new fastest run — 20.45 tok/s on the max-stable config (2026-12-04 15:56 PST)
+
+TwIL-8B loaded with the max settings from the pre-flight Profile C and did NOT crash — and set the fastest speed yet. The config that produced it:
+
+| Setting | Value |
+|---|---|
+| GPU offload layers | 40 of 40 (whole model on GPU) |
+| Context length | 131,072 |
+| K cache type | Q8_0 |
+| V cache type | Q8_0 |
+| Offload KV Cache to GPU | OFF |
+| CPU threads | 8 |
+| Flash Attention | ON |
+| MTP (speculative decoding) | 3 |
+| Keep model loaded | ON |
+| mmap | ON |
+
+**Offload KV Cache to GPU OFF is what makes the max 131,072 context safe** — with it OFF the KV cache lives in system RAM and VRAM holds model weights only, so the full 40/40 offload plus max context fits without crashing. (Earlier: KV offload ON at context 120,700 with F16 KV crashed the whole system.)
+
+Full report, standard 300-word prompt ("write me a 300 world long paragraph about AI impact in future!"):
+
+```text
+⚡ SPEED TEST — twil-8b
+============================================================
+  Prompt tokens:       832
+  Completion tokens:   150
+  Total time:          7.33 s
+  Time to 1st token:   2.58 s
+  Tokens per second:   20.45 tok/s
+------------------------------------------------------------
+📊 COMPARED TO PREVIOUS RUN
+  Previous:  16.02 tok/s   (9.36 s total, 2.23 s to 1st token)
+  Now:       20.45 tok/s   (7.33 s total, 2.58 s to 1st token)
+  Change:    +4.43 tok/s   (+27.7%)  🚀 Faster!
+============================================================
+```
+
+Run history (TwIL-8B): 17.74 → 18.15 → 16.06 → 16.02 → **20.45 tok/s**.
 
 ## The broken run — 10.39 tok/s is NOT the model's speed
 
