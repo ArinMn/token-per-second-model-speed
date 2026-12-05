@@ -52,7 +52,7 @@ import subprocess
 import sys
 
 SERVER_NAME = "model-tools"
-SERVER_VERSION = "1.1.5"
+SERVER_VERSION = "1.1.6"
 PROTOCOL_VERSION = "2024-11-05"
 
 # Folder holding gguf-preflight.py and tok-speed.py.
@@ -63,6 +63,12 @@ TOOLS_DIR = (
     or os.path.dirname(os.path.abspath(__file__))
     or r"C:\AI-Workspace\Tools"
 )
+
+# Local API server URL for measure_speed.
+# LM Studio uses http://localhost:1234, Bionic uses http://localhost:1235.
+# Set MODEL_TOOLS_SERVER in the MCP host config to point at the right one.
+# Default is LM Studio (localhost:1234) so existing LM Studio setups keep working.
+API_SERVER = os.environ.get("MODEL_TOOLS_SERVER") or "http://localhost:1234"
 
 TOOLS = [
     {
@@ -99,7 +105,9 @@ TOOLS = [
         "name": "measure_speed",
         "description": (
             "Measure exact tokens per second for the model currently loaded in "
-            "LM Studio, through LM Studio's local API (localhost:1234). "
+            "the host app, through the host's local API (LM Studio on "
+            "localhost:1234, Bionic on localhost:1235 — set MODEL_TOOLS_SERVER "
+            "in the MCP host config to point at the right one). "
             "Call this tool the moment the user asks for speed, tok/s, or a "
             "benchmark — do not answer from your own knowledge first. "
             "The tool runs the real measurement and returns a professional "
@@ -113,7 +121,7 @@ TOOLS = [
             "Do not estimate it, do not calculate it yourself, do not round "
             "it from the generated text, and do not do any extra work after "
             "the tool returns — the number in the tool output IS the answer. "
-            "Requires LM Studio open with a model loaded and the local "
+            "Requires the host app open with a model loaded and the local "
             "server running."
         ),
         "inputSchema": {
@@ -232,7 +240,10 @@ def handle_request(msg):
                 is_error = not ok
         elif name == "measure_speed":
             prompt = args.get("prompt")
-            cmd_args = [prompt] if prompt else []
+            # Point tok-speed.py at the host's local API. API_SERVER comes
+            # from MODEL_TOOLS_SERVER (LM Studio 1234 by default, Bionic 1235
+            # when the host config sets it) — so this server works in both.
+            cmd_args = ["--server", API_SERVER] + ([prompt] if prompt else [])
             # 60 s is ample headroom (a healthy 150-token run finishes in
             # ~10-20 s). The old 900 s wait meant LM Studio timed the call
             # out (MCP error -32001) and the model retried in a loop.
@@ -244,12 +255,12 @@ def handle_request(msg):
                 # Say so plainly and tell the model what to do — and NOT
                 # to keep retrying — instead of leaving it to guess.
                 text = (
-                    "ERROR: measure_speed timed out after 60 s — the LM Studio "
-                    "local API accepted the request but returned no tokens. "
+                    "ERROR: measure_speed timed out after 60 s — the local "
+                    "API accepted the request but returned no tokens. "
                     "The server is up and a model is loaded, but the model is "
-                    "not generating through the API. Restart the Local Server "
-                    "(Local Server in the left sidebar -> off, then on) and "
-                    "try once more. Do NOT keep retrying the tool in a loop."
+                    "not generating through the API. Restart the host's local "
+                    "server and try once more. Do NOT keep retrying the tool "
+                    "in a loop."
                 )
             is_error = not ok
         else:

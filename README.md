@@ -11,25 +11,25 @@
 [![OpenCode](https://img.shields.io/badge/OpenCode-purple?style=flat-square)]()
 [![Claude Desktop](https://img.shields.io/badge/Claude_Desktop-red?style=flat-square)]()
 [![tok-speed v1.3](https://img.shields.io/badge/tok--speed-v1.3-brightgreen?style=flat-square)]()
-[![Server v1.1.5](https://img.shields.io/badge/Server-v1.1.5-blueviolet?style=flat-square)]()
+[![Server v1.1.6](https://img.shields.io/badge/Server-v1.1.6-blueviolet?style=flat-square)]()
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue?style=flat-square)](LICENSE)
 
 ---
 
 ## Works with
 
-This is **not LM Studio-only** — but be precise about which piece works where. The server speaks standard MCP (2024-11-05) over stdio, so any host that supports stdio MCP servers can run it. The `gguf_preflight` tool is portable to any stdio MCP host. The `measure_speed` tool is the LM Studio-specific piece: it calls LM Studio's local API at `http://localhost:1234`, so on another host you change that URL to the host's own API (Bionic's is `http://localhost:1235`).
+This is **not LM Studio-only** — but be precise about which piece works where. The server speaks standard MCP (2024-11-05) over stdio, so any host that supports stdio MCP servers can run it. The `gguf_preflight` tool is portable to any stdio MCP host — it reads a file and needs no API. The `measure_speed` tool calls the host's local API: LM Studio's is `http://localhost:1234`, Bionic's is `http://localhost:1235`. Server v1.1.6 reads that URL from the `MODEL_TOOLS_SERVER` environment variable (default `http://localhost:1234`), so set it in the host's MCP config instead of editing any file.
 
 | Host | Status |
 |---|---|
 | **LM Studio** | ✅ Tested — confirmed live in chat |
-| **Bionic** | Should work — same company, same MCP runtime as LM Studio; change the API URL to `localhost:1235` for `measure_speed` |
-| **DSH** | Should work — standard MCP; change the API URL for `measure_speed` |
-| **OpenCode** | Should work — standard MCP; change the API URL for `measure_speed` |
-| **Claude Desktop** | Should work — standard MCP; change the API URL for `measure_speed` |
-| **Cursor, Cline, Continue, VS Code, Zed, Windsurf** | Should work — standard MCP; change the API URL for `measure_speed` |
+| **Bionic** | ✅ Tested for `gguf_preflight` — confirmed live in Bionic 1.2.4 build 8 (2026-12-04); `measure_speed` in Bionic still untested (see [Issue #1](https://github.com/ArinMn/token-per-second-model-speed/issues/1)) |
+| **DSH** | Should work — standard MCP; set `MODEL_TOOLS_SERVER` to the host's API for `measure_speed` |
+| **OpenCode** | Should work — standard MCP; set `MODEL_TOOLS_SERVER` to the host's API for `measure_speed` |
+| **Claude Desktop** | Should work — standard MCP; set `MODEL_TOOLS_SERVER` to the host's API for `measure_speed` |
+| **Cursor, Cline, Continue, VS Code, Zed, Windsurf** | Should work — standard MCP; set `MODEL_TOOLS_SERVER` to the host's API for `measure_speed` |
 
-LM Studio is the only host tested live for `measure_speed`. The others use the same protocol, so the same stdio entry works there too — with the API URL changed. Bionic is the most certain of the untested hosts — it runs inside LM Studio's own Electron process, so it shares the same MCP runtime.
+LM Studio is the only host tested live for `measure_speed`. `gguf_preflight` is tested live in LM Studio and in Bionic 1.2.4 build 8. The others use the same protocol, so the same stdio entry works there too — with the API URL set through `MODEL_TOOLS_SERVER`. Bionic runs inside LM Studio's own Electron process, so it shares the same MCP runtime.
 
 ## What it does
 
@@ -58,11 +58,11 @@ A tiny MCP server for any MCP host with two tools: `measure_speed` and `gguf_pre
 
 1. **You** — ask in your MCP host.
 2. **Model** — in your host, calls the tool.
-3. **MCP Server** — model-tools-mcp v1.1.5, over stdio JSON-RPC.
+3. **MCP Server** — model-tools-mcp v1.1.6, over stdio JSON-RPC.
 4. **Speed script** — `tok-speed.py` v1.3, runs as a subprocess.
-5. **LM Studio API** — streams chat completions from localhost:1234.
+5. **Host API** — streams chat completions from the host's local API (LM Studio `localhost:1234`, Bionic `localhost:1235` via `MODEL_TOOLS_SERVER`).
 
-Pure Python standard library. No pip packages, no accounts. Its only network call is to your own machine's LM Studio API.
+Pure Python standard library. No pip packages, no accounts. Its only network call is to your own machine's host API.
 
 ---
 
@@ -109,7 +109,7 @@ The 15:56 run then broke the plateau: on the max-stable config (40 of 40 offload
 
 ```text
 C:\Users\<you>\.lmstudio\
-├── model-tools-mcp.py      ← MCP server v1.1.5
+├── model-tools-mcp.py      ← MCP server v1.1.6
 ├── tok-speed.py            ← speed measurement v1.3
 └── tok-speed-history.json  ← previous runs (pre-seeded with the 17.74 run)
 ```
@@ -129,7 +129,7 @@ C:\Users\<you>\.lmstudio\
 
 **3. Fully quit and relaunch LM Studio** (close the window **and** right-click the tray icon → Quit).
 
-Using Bionic, DSH, OpenCode, or another host? Add the same stdio entry to that host's MCP config — the server file is the same — and change the API URL in `tok-speed.py` to that host's API (`localhost:1235` for Bionic). See the [Works with](#works-with) table above.
+Using Bionic, DSH, OpenCode, or another host? Add the same stdio entry to that host's MCP config — the server file is the same — and set `MODEL_TOOLS_SERVER` in the entry's `env` to that host's API URL (`http://localhost:1235` for Bionic). Bionic's config is `ng-mcp.json`, which uses a `servers` array (different from LM Studio's `mcp.json` object format), and Bionic only reads it at startup — fully quit and relaunch Bionic after adding the entry. See the [Works with](#works-with) table above. `gguf_preflight` is verified in Bionic 1.2.4 build 8 (2026-12-04); `measure_speed` in Bionic is still untested.
 
 Full install, restart rules, and command-line use: [docs/install.md](docs/install.md).
 
@@ -201,4 +201,4 @@ Full report and what each line means: [docs/example-output.md](docs/example-outp
 
 ---
 
-*tok-speed v1.3 / MCP server v1.1.5. Built 2026-12-04 for a single RTX 3070 workstation running LM Studio, after one too many guessed numbers. Measure it, don't guess it.*
+*tok-speed v1.3 / MCP server v1.1.6. Built 2026-12-04 for a single RTX 3070 workstation running LM Studio, after one too many guessed numbers. Measure it, don't guess it.*
