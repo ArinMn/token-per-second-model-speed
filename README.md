@@ -1,6 +1,6 @@
 # ⚡ Token Per Second Model Speed
 
-**LM Studio often won't show you the tokens per second — even with the tok/s option turned on in Settings, the stats line is missing, blank, or never appears, so you have no idea how fast your model actually is. Token Per Second Model Speed asks LM Studio's own local API for the real tokens per second — and shows you the number, the comparison to your last run, and the graph, in one block the model copies exactly.**
+*LM Studio often refuses, blocks, or just doesn't show the tok/s for a message — even with the tok/s setting on. This asks the local API for the real tokens per second and shows you the number, the comparison to your last run, and the graph, in one block the model copies exactly.*
 
 [![Python 3.8+](https://img.shields.io/badge/Python-3.8%2B-blue?style=flat-square&logo=python)](https://www.python.org/)
 [![Dependencies](https://img.shields.io/badge/Dependencies-stdlib_only-green?style=flat-square)]()
@@ -13,6 +13,81 @@
 [![tok-speed v1.3](https://img.shields.io/badge/tok--speed-v1.3-brightgreen?style=flat-square)]()
 [![Server v1.1.6](https://img.shields.io/badge/Server-v1.1.6-blueviolet?style=flat-square)]()
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue?style=flat-square)](LICENSE)
+
+---
+
+## Demo
+
+The real report from the live TwIL-8B run, 2026-12-04 14:08 PST — 18.15 tok/s, compared to the previous 17.74 run. The model showed this whole block exactly, nothing dropped.
+
+```text
+⚡ SPEED TEST — twil-8b
+============================================================
+  Prompt tokens:       470
+  Completion tokens:   150
+  Total time:          8.26 s
+  Time to 1st token:   n/a
+  Tokens per second:   18.15 tok/s
+------------------------------------------------------------
+📊 COMPARED TO PREVIOUS RUN
+  Previous:  17.74 tok/s   (8.45 s total, 6.48 s to 1st token)
+  Now:       18.15 tok/s   (8.26 s total, n/a to 1st token)
+  Change:    +0.41 tok/s   (+2.3%)  🚀 Faster!
+
+  Speed graph (tok/s):
+  Previous  ████████████████████ 17.74
+  Now       ████████████████████ 18.15
+============================================================
+```
+
+Full report, line by line: [docs/example-output.md](docs/example-output.md).
+
+---
+
+## Results
+
+Live runs for **TwIL-8B** on the reference PC — RTX 3070 8 GB, 32 GB RAM — 2026-12-04, in LM Studio chat.
+
+| Run | Tokens | Total time | Time to 1st token | Tok/s |
+|---|---|---|---|---|
+| 2026-12-04 13:53 PST | 150 | 8.45 s | 6.48 s | **17.74** |
+| 2026-12-04 14:08 PST | 150 | 8.26 s | — *(see note)* | **18.15** |
+| 2026-12-04 14:17 PST | 150 | 9.34 s | 2.38 s | **16.06** |
+| 2026-12-04 14:23 PST | 150 | 9.36 s | 2.23 s | **16.02** |
+| 2026-12-04 15:56 PST | 150 | 7.33 s | 2.58 s | **20.45** |
+
+Run history (TwIL-8B): 17.74 → 18.15 → 16.06 → 16.02 → **20.45 tok/s**.
+
+- The second run compared itself to the first: **+0.41 tok/s (+2.3%) 🚀 Faster!** The speed then settled around **16 tok/s** (16.06 → 16.02, −0.3% — essentially the same run twice).
+- The 15:56 run broke the plateau: on the max-stable config (40 of 40 offload, context 131,072, Q8_0 KV, KV offload OFF, Flash Attention ON, MTP 3) TwIL-8B measured **20.45 tok/s** — +4.43 tok/s (+27.7%) over the previous 16.02 run, the fastest yet.
+- **Bionic 1.2.4 build 8:** `measure_speed` measured **23.02 tok/s** on voxtral-realtime-et (150 tokens, 6.52 s total, time to 1st token 2.18 s), via Bionic's API on `localhost:1235`.
+
+> [!NOTE]
+> The 14:08 run shows time to first token as "n/a" — v1.2 only watched the answer text, and TwIL-8B streams its thinking tokens first. **v1.3 fixes that**: it counts the first token of any kind, and the 14:17 run confirms it live — 2.38 s to first token. See [Fix history](docs/fix-history.md).
+
+More results, including the broken 526-second run that taught us what not to trust: [docs/measured-results.md](docs/measured-results.md).
+
+---
+
+## The problem
+
+LM Studio is supposed to show tokens per second for each reply, but often it refuses, blocks, or just doesn't show the tok/s for a message — the stats line is missing or blank, even with the tok/s option turned on in Settings. Asking the model for its own speed doesn't help either: it hallucinates a number. So you have a model running and no honest way to know how fast it is.
+
+A tiny MCP server for any MCP host with two tools: `measure_speed` and `gguf_preflight`. `measure_speed` sends the standard test prompt to the model loaded in LM Studio through the local API, measures the real generation — prompt tokens, completion tokens, total time, time to first token, tokens per second — and returns a professional speed report: the numbers, a comparison to your previous run of the same model, and a bar graph, as one pre-formatted block.
+
+> **One thing to know:** never ask the model for its own tok/s — it hallucinates the number. The number in the tool output **is** the answer. The tool measures a fresh generation every time; it cannot look back at a past chat message and report that message's speed, because that number only exists in LM Studio's own stats line.
+
+| | What you get |
+|---|---|
+| ⚡ | **Real tok/s** — measured from the API, not estimated from text |
+| 📊 | **Comparison** — this run vs your previous run of the same model |
+| 📈 | **Bar graph** — both runs side by side, scaled to the fastest |
+| 🕐 | **Time to first token** — how long the model took to start generating |
+
+**Measure it, don't guess it.**
+
+> [!WARNING]
+> **Never download models from LM Studio Community** — those downloads get corrupted with LM Studio and crash the system on load; download the same model from Hugging Face directly from the publisher instead.
 
 ---
 
@@ -31,24 +106,20 @@ This is **not LM Studio-only** — but be precise about which piece works where.
 
 `measure_speed` is tested live in LM Studio and in Bionic 1.2.4 build 8 — 23.02 tok/s on voxtral-realtime-et (2026-12-04), via Bionic's API on `localhost:1235`. `gguf_preflight` is tested live in LM Studio and in Bionic 1.2.4 build 8. The others use the same protocol, so the same stdio entry works there too — with the API URL set through `MODEL_TOOLS_SERVER`. Bionic runs inside LM Studio's own Electron process, so it shares the same MCP runtime.
 
-## What it does
+---
 
-**The problem this solves:** LM Studio is supposed to show tokens per second for each reply, but most of the time it doesn't — the stats line is missing, blank, or never appears, even with the tok/s option turned on in Settings. Asking the model for its own speed doesn't help either: it hallucinates a number. So you have a model running and no honest way to know how fast it is. You don't already have this — LM Studio's own number is the one that goes missing, and this tool is the one that measures it for real.
+## Usage
 
-A tiny MCP server for any MCP host with two tools: `measure_speed` and `gguf_preflight`. `measure_speed` sends the standard test prompt to the model loaded in LM Studio through the local API, measures the real generation — prompt tokens, completion tokens, total time, time to first token, tokens per second — and returns a professional speed report: the numbers, a comparison to your previous run of the same model, and a bar graph, as one pre-formatted block.
+A working model must be loaded in your host to power the agent — and for `measure_speed`, that loaded model is the one being measured. Copy this exactly into your chat. It is the message that makes the model call the `measure_speed` tool and report the real number:
 
-> **One thing to know:** never ask the model for its own tok/s — it hallucinates the number. The number in the tool output **is** the answer. The tool measures a fresh generation every time; it cannot look back at a past chat message and report that message's speed, because that number only exists in LM Studio's own stats line.
+```text
+Use the measure_speed tool to measure the speed of the model currently loaded in LM Studio, and report the result exactly as the tool returns it.
+```
 
-| | What you get |
-|---|---|
-| ⚡ | **Real tok/s** — measured from the API, not estimated from text |
-| 📊 | **Comparison** — this run vs your previous run of the same model |
-| 📈 | **Bar graph** — both runs side by side, scaled to the fastest |
-| 🕐 | **Time to first token** — how long the model took to start generating |
+The tool runs a fresh 150-token generation and returns the report. **Report the "Tokens per second" value exactly as shown — do not estimate it, calculate it yourself, or round it from the generated text.**
 
-**Measure it, don't guess it.**
-
-⚠️ **Never download models from LM Studio Community** — those downloads get corrupted with LM Studio and crash the system on load; download the same model from Hugging Face directly from the publisher instead.
+> [!NOTE]
+> **Do not** ask the model for its own tok/s — it hallucinates a number. The number in the tool output is the answer. The tool measures a fresh generation every time; it cannot report the speed of a past chat message.
 
 ---
 
@@ -70,40 +141,23 @@ Pure Python standard library. No pip packages, no accounts. Its only network cal
 
 ![Token Per Second Model Speed – 7 Steps](https://raw.githubusercontent.com/ArinMn/token-per-second-model-speed/main/docs/images/algorithm.svg)
 
-1. **Send prompt** — the 300-word test prompt.
-2. **Start timer** — stream the reply.
-3. **First token** — any kind counts (answer or reasoning).
-4. **Count tokens** — usage from the API.
-5. **Tok per second** — tokens ÷ seconds.
-6. **Compare to previous run** — from the history file.
-7. **Draw bar graph** — show the whole report exactly.
+The measurement runs in a fixed order: **send the prompt**, **start the timer**, **catch the first token** (answer or reasoning — whichever comes first), **count the tokens from the API's own usage**, **divide tokens by seconds**, **compare to the previous run**, **draw the graph**.
 
-The measurement runs in a fixed order: **send the prompt**, **start the timer**, **catch the first token** (answer or reasoning — whichever comes first), **count the tokens from the API's own usage**, **divide tokens by seconds**, **compare to the previous run**, **draw the graph**. Full detail: [docs/architecture.md](docs/architecture.md).
+| # | Step | What |
+|---|---|---|
+| 1. | **Send prompt** | The 300-word test prompt |
+| 2. | **Start timer** | Stream the reply |
+| 3. | **First token** | Any kind counts (answer or reasoning) |
+| 4. | **Count tokens** | Usage from the API |
+| 5. | **Tok per second** | Tokens ÷ seconds |
+| 6. | **Compare to previous run** | From the history file |
+| 7. | **Draw bar graph** | Show the whole report exactly |
 
----
-
-## Measured results at a glance
-
-Live result for **TwIL-8B** on the reference PC — RTX 3070 8 GB, 32 GB RAM — 2026-12-04, in LM Studio chat. The model showed the whole report exactly, nothing dropped.
-
-| Run | Tokens | Total time | Time to 1st token | Tok/s |
-|---|---|---|---|---|
-| 2026-12-04 13:53 PST | 150 | 8.45 s | 6.48 s | **17.74** |
-| 2026-12-04 14:08 PST | 150 | 8.26 s | — *(see note)* | **18.15** |
-| 2026-12-04 14:17 PST | 150 | 9.34 s | 2.38 s | **16.06** |
-| 2026-12-04 14:23 PST | 150 | 9.36 s | 2.23 s | **16.02** |
-| 2026-12-04 15:56 PST | 150 | 7.33 s | 2.58 s | **20.45** |
-
-The second run compared itself to the first: **+0.41 tok/s (+2.3%) 🚀 Faster!** The speed then settled around **16 tok/s** (16.06 → 16.02, −0.3% — essentially the same run twice). More results, including the broken 526-second run that taught us what not to trust: [docs/measured-results.md](docs/measured-results.md).
-
-The 15:56 run then broke the plateau: on the max-stable config (40 of 40 offload, context 131,072, Q8_0 KV, KV offload OFF, Flash Attention ON, MTP 3) TwIL-8B measured **20.45 tok/s** — +4.43 tok/s (+27.7%) over the previous 16.02 run, the fastest yet. Full config: [docs/measured-results.md](docs/measured-results.md).
-
-> [!NOTE]
-> The 14:08 run shows time to first token as "n/a" — v1.2 only watched the answer text, and TwIL-8B streams its thinking tokens first. **v1.3 fixes that**: it counts the first token of any kind, and the 14:17 run confirms it live — 2.38 s to first token. See [Fix history](docs/fix-history.md).
+Full detail: [docs/architecture.md](docs/architecture.md).
 
 ---
 
-## Quick start
+## Install
 
 **1. Put the three files in LM Studio's own folder.**
 
@@ -192,58 +246,6 @@ Use the measure_speed tool to measure the speed of the model currently loaded in
 
 > [!WARNING]
 > If Bionic says **"No MCP server named 'model-tools'"** and the model loops retrying, Bionic has not reloaded `ng-mcp.json` — the file was replaced while Bionic was still running. Stop the looping chat (start a fresh one), fully quit Bionic, relaunch, and check the server is listed and enabled before retrying. Full detail: [Troubleshooting](docs/troubleshooting.md).
-
----
-
-## How to ask
-
-A working model must be loaded in your host to power the agent — and for `measure_speed`, that loaded model is the one being measured. Just ask for the speed:
-
-```text
-Use the measure_speed tool to measure the speed of the model currently loaded in LM Studio, and report the result exactly as the tool returns it.
-```
-
-The tool runs a fresh 150-token generation and returns the report. **Report the "Tokens per second" value exactly as shown — do not estimate it, calculate it yourself, or round it from the generated text.** And never ask the model for its own tok/s: it hallucinates the number.
-
-## 📋 Copy-paste this message
-
-Copy this exactly into your chat. It is the message that makes the model call the `measure_speed` tool and report the real number:
-
-```text
-Use the measure_speed tool to measure the speed of the model currently loaded in LM Studio, and report the result exactly as the tool returns it.
-```
-
-> **Do not** ask the model for its own tok/s — it hallucinates a number. The number in the tool output is the answer. The tool measures a fresh generation every time; it cannot report the speed of a past chat message.
-
----
-
----
-
-## Example output
-
-The real report from the live TwIL-8B run, 2026-12-04 14:08 PST — 18.15 tok/s, compared to the previous 17.74 run. The model showed this whole block exactly, nothing dropped.
-
-```text
-⚡ SPEED TEST — twil-8b
-============================================================
-  Prompt tokens:       470
-  Completion tokens:   150
-  Total time:          8.26 s
-  Time to 1st token:   n/a
-  Tokens per second:   18.15 tok/s
-------------------------------------------------------------
-📊 COMPARED TO PREVIOUS RUN
-  Previous:  17.74 tok/s   (8.45 s total, 6.48 s to 1st token)
-  Now:       18.15 tok/s   (8.26 s total, n/a to 1st token)
-  Change:    +0.41 tok/s   (+2.3%)  🚀 Faster!
-
-  Speed graph (tok/s):
-  Previous  ████████████████████ 17.74
-  Now       ████████████████████ 18.15
-============================================================
-```
-
-Full report and what each line means: [docs/example-output.md](docs/example-output.md).
 
 ---
 
