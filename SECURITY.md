@@ -4,8 +4,8 @@
 
 | Version | Supported |
 | ------- | --------- |
-| 1.3.x (tok-speed) / 1.1.5 (server) | ✅ |
-| < 1.3 (tok-speed) / < 1.1.5 (server) | ❌ |
+| 1.3.x (tok-speed) / 1.1.6 (server) | ✅ |
+| < 1.3 (tok-speed) / < 1.1.6 (server) | ❌ |
 
 ## Reporting a Vulnerability
 

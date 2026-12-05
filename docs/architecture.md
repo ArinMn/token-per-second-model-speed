@@ -23,7 +23,7 @@
 |---|---|---|
 | 1. | **You** | Ask in your MCP host |
 | 2. | **Model** | In your host, calls the tool |
-| 3. | **MCP Server** | model-tools-mcp v1.1.5, over stdio JSON-RPC |
+| 3. | **MCP Server** | model-tools-mcp v1.1.6, over stdio JSON-RPC |
 | 4. | **Speed script** | `tok-speed.py` v1.3, runs as a subprocess |
 | 5. | **LM Studio API** | Streams chat completions from localhost:1234. |
 
