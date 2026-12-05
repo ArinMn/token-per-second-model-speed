@@ -2,7 +2,15 @@
 
 [← Back to README](../README.md)
 
-Live speeds from the reference PC — RTX 3070 8 GB, 32 GB RAM, LM Studio 0.4.30 (Build 1) Stable. These are the tool's own outputs, not estimates.
+*Live speeds from the reference PC — RTX 3070 8 GB, 32 GB RAM, LM Studio 0.4.30 (Build 1) Stable. These are the tool's own outputs, not estimates.*
+
+## Headline numbers
+
+| Measurement | Tok/s | When |
+|---|---|---|
+| Fastest TwIL-8B run (LM Studio) | **20.45** | 2026-12-04 15:56 PST |
+| `measure_speed` in Bionic (voxtral-realtime-et) | **23.02** | 2026-12-04, Bionic 1.2.4 build 8 |
+| Settled speed, TwIL-8B (two back-to-back runs) | ~16 | 2026-12-04 14:17 / 14:23 PST |
 
 ---
 
@@ -15,6 +23,8 @@ Live speeds from the reference PC — RTX 3070 8 GB, 32 GB RAM, LM Studio 0.4.30
 | 2026-12-04 14:17 PST | 150 | 9.34 s | 2.38 s | **16.06** |
 | 2026-12-04 14:23 PST | 150 | 9.36 s | 2.23 s | **16.02** |
 | 2026-12-04 15:56 PST | 150 | 7.33 s | 2.58 s | **20.45** |
+
+Run history (TwIL-8B): 17.74 → 18.15 → 16.06 → 16.02 → **20.45 tok/s**.
 
 The second run compared itself to the first: **+0.41 tok/s (+2.3%) 🚀 Faster!** The speed then settled around **16 tok/s**: the 14:17 run measured 16.06 (TTFT 2.38 s — the v1.3 fix working, no longer "n/a"), and the 14:23 run measured 16.02 (TTFT 2.23 s), a change of −0.04 tok/s (−0.3%), essentially the same run twice. That stability is what you want from a measurement. Both runs used the same standard prompt, the same 150-token cap, and the same model (`twil-8b`, the TwIL-8B Q4_K_M file at `C:/Users/<you>/.lmstudio/models/webAI-Official/TwIL-8B/TwIL-8B-Q4_K_M-balanced.gguf`).
 
@@ -56,8 +66,6 @@ Full report, standard 300-word prompt ("write me a 300 world long paragraph abou
   Change:    +4.43 tok/s   (+27.7%)  🚀 Faster!
 ============================================================
 ```
-
-Run history (TwIL-8B): 17.74 → 18.15 → 16.06 → 16.02 → **20.45 tok/s**.
 
 ## `measure_speed` verified in Bionic — 23.02 tok/s on voxtral-realtime-et (2026-12-04)
 
@@ -122,7 +130,10 @@ Full Bionic setup, step by step: [Install](install.md).
 
 ## The broken run — 10.39 tok/s is NOT the model's speed
 
-The run before the verified ones returned **10.39 tok/s** (5,467 completion tokens, 526.30 s total, time to first token **461.22 s**). Do not quote that number as the model's speed. Here is why:
+> [!WARNING]
+> Do not quote **10.39 tok/s** as the model's speed. It measures the queue, not the generation.
+
+The run before the verified ones returned **10.39 tok/s** (5,467 completion tokens, 526.30 s total, time to first token **461.22 s**). Here is why:
 
 - The first token took **461.22 seconds** to arrive. Once it did, the remaining 5,466 tokens came in about 65 seconds — roughly 84 tok/s. The model was fast; the request was **queued** behind the looping `measure_speed` calls, which each opened a stream and waited.
 - The 10.39 tok/s is the average dragged down by that 461-second wait. It measures the queue, not the generation.

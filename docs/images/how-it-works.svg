@@ -1,39 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-503 -341 1006 642" width="1006" height="642" font-family="Arial, Helvetica, sans-serif">
-<rect x="-10000" y="-10000" width="20000" height="20000" fill="white"/>
-<text x="0" y="-296.0" text-anchor="middle" font-size="34" font-weight="bold" fill="#111111">Token Per Second Model Speed – 5 Steps</text>
-<path d="M 134.0 139.5 A 140 140 0 0 0 261.3 12.2" fill="none" stroke="#90CF03" stroke-width="42" stroke-linecap="butt"/>
-<polygon points="272.6,0.9 251.5,64.8 208.7,22.0" fill="#90CF03"/>
-<text x="239.2" y="76.2" text-anchor="middle" dominant-baseline="central" font-size="36" font-weight="bold" fill="white">01</text>
-<line x1="220.8" y1="122.0" x2="220.8" y2="180.0" stroke="#333333" stroke-width="1.5"/>
-<circle cx="220.8" cy="99.0" r="4" fill="#333333"/>
-<text x="220.8" y="174.0" text-anchor="middle" font-size="17" font-weight="bold" fill="#111111">You</text>
-<text x="220.8" y="194.0" text-anchor="middle" font-size="17" fill="#111111">In Your MCP Host</text>
-<path d="M 261.3 -12.2 A 140 140 0 0 0 134.0 -139.5" fill="none" stroke="#85096A" stroke-width="42" stroke-linecap="butt"/>
-<polygon points="122.7,-150.8 186.6,-129.7 143.8,-86.9" fill="#85096A"/>
-<text x="198.0" y="-117.4" text-anchor="middle" dominant-baseline="central" font-size="36" font-weight="bold" fill="white">02</text>
-<line x1="243.8" y1="-99.0" x2="265.8" y2="-99.0" stroke="#333333" stroke-width="1.5"/>
-<circle cx="220.8" cy="-99.0" r="4" fill="#333333"/>
-<text x="257.8" y="-107.0" text-anchor="start" font-size="17" font-weight="bold" fill="#111111">Model</text>
-<text x="257.8" y="-87.0" text-anchor="start" font-size="17" fill="#111111">In Your Host</text>
-<path d="M 109.6 -139.5 A 140 140 0 0 0 -17.7 -12.2" fill="none" stroke="#159794" stroke-width="42" stroke-linecap="butt"/>
-<polygon points="-29.0,-0.9 -7.9,-64.8 34.9,-22.0" fill="#159794"/>
-<text x="4.4" y="-76.2" text-anchor="middle" dominant-baseline="central" font-size="36" font-weight="bold" fill="white">03</text>
-<line x1="22.8" y1="-122.0" x2="22.8" y2="-166.0" stroke="#333333" stroke-width="1.5"/>
-<circle cx="22.8" cy="-99.0" r="4" fill="#333333"/>
-<text x="22.8" y="-168.0" text-anchor="middle" font-size="17" font-weight="bold" fill="#111111">MCP Server</text>
-<text x="22.8" y="-148.0" text-anchor="middle" font-size="17" fill="#111111">v1.1.5</text>
-<path d="M 17.7 12.2 A 140 140 0 0 1 -109.6 139.5" fill="none" stroke="#6D7689" stroke-width="42" stroke-linecap="butt"/>
-<polygon points="-120.9,150.8 -99.8,86.9 -57.0,129.7" fill="#6D7689"/>
-<text x="-45.6" y="117.4" text-anchor="middle" dominant-baseline="central" font-size="36" font-weight="bold" fill="white">04</text>
-<line x1="-22.8" y1="122.0" x2="-22.8" y2="180.0" stroke="#333333" stroke-width="1.5"/>
-<circle cx="-22.8" cy="99.0" r="4" fill="#333333"/>
-<text x="-22.8" y="174.0" text-anchor="middle" font-size="17" font-weight="bold" fill="#111111">tok-speed.py</text>
-<text x="-22.8" y="194.0" text-anchor="middle" font-size="17" fill="#111111">v1.3</text>
-<path d="M -134.0 139.5 A 140 140 0 0 1 -261.3 12.2" fill="none" stroke="#00A4DE" stroke-width="42" stroke-linecap="butt"/>
-<polygon points="-272.6,0.9 -208.7,22.0 -251.5,64.8" fill="#00A4DE"/>
-<text x="-239.2" y="76.2" text-anchor="middle" dominant-baseline="central" font-size="36" font-weight="bold" fill="white">05</text>
-<line x1="-220.8" y1="122.0" x2="-220.8" y2="180.0" stroke="#333333" stroke-width="1.5"/>
-<circle cx="-220.8" cy="99.0" r="4" fill="#333333"/>
-<text x="-220.8" y="174.0" text-anchor="middle" font-size="17" font-weight="bold" fill="#111111">LM Studio API</text>
-<text x="-220.8" y="194.0" text-anchor="middle" font-size="17" fill="#111111">Localhost 1234</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 310" width="1000" height="310" font-family="Arial, Helvetica, sans-serif">
+<rect x="0" y="0" width="1000" height="310" fill="#F8FAFC"/>
+<rect x="1" y="1" width="998" height="308" fill="none" stroke="#CBD5E1" stroke-width="1"/>
+<text x="30" y="48" font-size="26" font-weight="bold" fill="#0F172A">Token Per Second Model Speed – 5 Steps</text>
+<text x="30" y="78" font-size="15" fill="#475569">Your question travels left to right; the answer comes back as one block.</text>
+<rect x="20" y="112" width="168" height="104" rx="12" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+<circle cx="44" cy="136" r="14" fill="#0F766E"/>
+<text x="44" y="141" text-anchor="middle" font-size="15" font-weight="bold" fill="#FFFFFF">1</text>
+<text x="104.0" y="168" text-anchor="middle" font-size="17" font-weight="bold" fill="#0F172A">You</text>
+<text x="104.0" y="190" text-anchor="middle" font-size="12.5" fill="#475569">Ask in your</text>
+<text x="104.0" y="208" text-anchor="middle" font-size="12.5" fill="#475569">MCP host</text>
+<polygon points="192,155.0 212,164.0 192,173.0" fill="#0F766E"/>
+<rect x="216" y="112" width="168" height="104" rx="12" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+<circle cx="240" cy="136" r="14" fill="#0F766E"/>
+<text x="240" y="141" text-anchor="middle" font-size="15" font-weight="bold" fill="#FFFFFF">2</text>
+<text x="300.0" y="168" text-anchor="middle" font-size="17" font-weight="bold" fill="#0F172A">Model</text>
+<text x="300.0" y="190" text-anchor="middle" font-size="12.5" fill="#475569">In your host,</text>
+<text x="300.0" y="208" text-anchor="middle" font-size="12.5" fill="#475569">calls the tool</text>
+<polygon points="388,155.0 408,164.0 388,173.0" fill="#0F766E"/>
+<rect x="412" y="112" width="168" height="104" rx="12" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+<circle cx="436" cy="136" r="14" fill="#0F766E"/>
+<text x="436" y="141" text-anchor="middle" font-size="15" font-weight="bold" fill="#FFFFFF">3</text>
+<text x="496.0" y="168" text-anchor="middle" font-size="17" font-weight="bold" fill="#0F172A">MCP Server</text>
+<text x="496.0" y="190" text-anchor="middle" font-size="12.5" fill="#475569">model-tools-mcp v1.1.6</text>
+<text x="496.0" y="208" text-anchor="middle" font-size="12.5" fill="#475569">stdio JSON-RPC</text>
+<polygon points="584,155.0 604,164.0 584,173.0" fill="#0F766E"/>
+<rect x="608" y="112" width="168" height="104" rx="12" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+<circle cx="632" cy="136" r="14" fill="#0F766E"/>
+<text x="632" y="141" text-anchor="middle" font-size="15" font-weight="bold" fill="#FFFFFF">4</text>
+<text x="692.0" y="168" text-anchor="middle" font-size="17" font-weight="bold" fill="#0F172A">Speed script</text>
+<text x="692.0" y="190" text-anchor="middle" font-size="12.5" fill="#475569">tok-speed.py v1.3,</text>
+<text x="692.0" y="208" text-anchor="middle" font-size="12.5" fill="#475569">runs as subprocess</text>
+<polygon points="780,155.0 800,164.0 780,173.0" fill="#0F766E"/>
+<rect x="804" y="112" width="168" height="104" rx="12" fill="#FEF3C7" stroke="#B45309" stroke-width="2.5"/>
+<circle cx="828" cy="136" r="14" fill="#B45309"/>
+<text x="828" y="141" text-anchor="middle" font-size="15" font-weight="bold" fill="#FFFFFF">5</text>
+<text x="888.0" y="168" text-anchor="middle" font-size="17" font-weight="bold" fill="#0F172A">Host API</text>
+<text x="888.0" y="190" text-anchor="middle" font-size="12.5" fill="#475569">Streams completions</text>
+<text x="888.0" y="208" text-anchor="middle" font-size="12.5" fill="#475569">localhost:1234 / :1235</text>
+<text x="30" y="262" font-size="14" fill="#475569">Pure Python standard library. No pip packages, no accounts. Its only network call is to your own machine’s host API.</text>
 </svg>

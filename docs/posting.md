@@ -2,7 +2,7 @@
 
 [← Back to README](../README.md)
 
-Repo layout and pre-push checklist for this project.
+*Repo layout and pre-push checklist for this project.*
 
 ---
 
@@ -30,12 +30,14 @@ GitHub renders the Mermaid diagrams, tables, and callouts in these files nativel
 
 ## Checklist before pushing
 
-1. Copy the two `.py` files in unchanged — they are the verified versions, byte for byte (`tok-speed.py` 11,889 bytes, `model-tools-mcp.py` 12,843 bytes). Verify with `md5sum` against the sources.
-2. Keep the README short — the detail lives in `docs/`, linked from the README. Do not paste the full troubleshooting table back into the README.
-3. **Publish only the `model-tools` entry from `mcp.json`.** A full working `mcp.json` contains other servers and, in at least one case on the reference PC, an authorization token in a header. Never commit a full `mcp.json`, a token, or any other credential.
-4. Replace the example user path (`<you>`) in the install docs with your own Windows user folder if you are not the reference user — or keep it as the worked example and add your own path alongside.
-5. Re-run the speed tool once from the repo copies before announcing the repo: one `measure_speed` call in LM Studio chat. If it returns the full report, the repo copy is good.
-6. tok-speed v1.3 is verified live in LM Studio chat — the "time to first token" fix (first token of any kind) measured 2.38 s on the 2026-12-04 14:17 PST run (16.06 tok/s) and 2.23 s on the 14:23 run (16.02 tok/s).
+| # | Check | Detail |
+|---|---|---|
+| 1. | Copy the two `.py` files in unchanged | They are the verified versions, byte for byte (`tok-speed.py` 11,889 bytes, `model-tools-mcp.py` 12,843 bytes). Verify with `md5sum` against the sources. |
+| 2. | Keep the README short | The detail lives in `docs/`, linked from the README. Do not paste the full troubleshooting table back into the README. |
+| 3. | Publish only the `model-tools` entry from `mcp.json` | A full working `mcp.json` contains other servers and, in at least one case on the reference PC, an authorization token in a header. Never commit a full `mcp.json`, a token, or any other credential. |
+| 4. | Example user path | Replace the example user path (`<you>`) in the install docs with your own Windows user folder if you are not the reference user — or keep it as the worked example and add your own path alongside. |
+| 5. | Re-run the speed tool from the repo copies | One `measure_speed` call in LM Studio chat before announcing the repo. If it returns the full report, the repo copy is good. |
+| 6. | tok-speed v1.3 verified live | The "time to first token" fix (first token of any kind) measured 2.38 s on the 2026-12-04 14:17 PST run (16.06 tok/s) and 2.23 s on the 14:23 run (16.02 tok/s). |
 
 Suggested repo description:
 

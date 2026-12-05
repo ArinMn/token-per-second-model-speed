@@ -2,7 +2,16 @@
 
 [← Back to README](../README.md)
 
-How the speed tool works: the architecture, the algorithm, the history file, and the rules that keep the number honest.
+*How the speed tool works: the architecture, the algorithm, the history file, and the rules that keep the number honest.*
+
+## At a glance
+
+| Piece | What it does |
+|---|---|
+| MCP server (`model-tools-mcp.py`) | Speaks MCP over stdio, exposes two tools, runs the speed script as a subprocess |
+| Speed script (`tok-speed.py` v1.3) | Sends the test prompt, times the stream, counts tokens, draws the report |
+| History file (`tok-speed-history.json`) | Newest 20 runs; the comparison source |
+| Host API (`localhost:1234` / `localhost:1235`) | Streams chat completions; its `usage` object is the token count |
 
 ---
 
@@ -10,11 +19,13 @@ How the speed tool works: the architecture, the algorithm, the history file, and
 
 ![Token Per Second Model Speed – 5 Steps](https://raw.githubusercontent.com/ArinMn/token-per-second-model-speed/main/docs/images/how-it-works.svg)
 
-1. **You** — ask in your MCP host.
-2. **Model** — in your host, calls the tool.
-3. **MCP Server** — model-tools-mcp v1.1.5, over stdio JSON-RPC.
-4. **Speed script** — `tok-speed.py` v1.3, runs as a subprocess.
-5. **LM Studio API** — streams chat completions from localhost:1234.
+| # | Step | Detail |
+|---|---|---|
+| 1. | **You** | Ask in your MCP host |
+| 2. | **Model** | In your host, calls the tool |
+| 3. | **MCP Server** | model-tools-mcp v1.1.5, over stdio JSON-RPC |
+| 4. | **Speed script** | `tok-speed.py` v1.3, runs as a subprocess |
+| 5. | **LM Studio API** | Streams chat completions from localhost:1234. |
 
 The server speaks MCP over **stdio** (newline-delimited JSON-RPC, protocol `2024-11-05`) — exactly what any MCP host expects from an MCP entry. It is pure Python standard library: no packages to install, no API keys. Its only network call is to your own machine's LM Studio API at `http://localhost:1234`. It only starts the one script it wraps (`tok-speed.py`), in the same folder as itself.
 
@@ -35,13 +46,17 @@ The tool description in the server tells the calling model the same thing, in pl
 
 ![Token Per Second Model Speed – 7 Steps](https://raw.githubusercontent.com/ArinMn/token-per-second-model-speed/main/docs/images/algorithm.svg)
 
-1. **Send prompt** — the 300-word test prompt.
-2. **Start timer** — stream the reply.
-3. **First token** — any kind counts (answer or reasoning).
-4. **Count tokens** — usage from the API.
-5. **Tok per second** — tokens ÷ seconds.
-6. **Compare to previous run** — from the history file.
-7. **Draw bar graph** — show the whole report exactly.
+### What each step does
+
+| # | Step | What happens |
+|---|---|---|
+| 1. | **Send the prompt** | The standard 300-word test prompt — `write me a 300 world long paragraph about AI impact in future!` — is sent to `/v1/chat/completions` with `stream: true` and `max_tokens: 150`. The same prompt every time, so runs compare fairly. |
+| 2. | **Start the timer** | The clock starts the moment the request is sent. |
+| 3. | **Catch the first token** | The first token of **any kind** stops the first-token timer: answer text (`delta.content`), reasoning text (`delta.reasoning_content` / `delta.reasoning`), or a full message. A reasoning model streams its thinking first, so watching only the answer text leaves the time blank — that is what v1.2 did, and why the 18.15 run showed "n/a". See [Fix history](fix-history.md). |
+| 4. | **Count the tokens** | The counts come from the API's own `usage` object at the end of the stream (`prompt_tokens`, `completion_tokens`) — never estimated from the text. If the server does not return usage, the tool falls back to estimating ~1.33 tokens per word and says so in the output. |
+| 5. | **Divide tokens by seconds** | Tokens per second = completion tokens ÷ total time. Total time runs from request sent to stream finished. |
+| 6. | **Compare to the previous run** | The tool loads `tok-speed-history.json`, takes the newest run of the **same model**, and prints the delta in tok/s and in percent, with a verdict: 🚀 Faster!, 🐢 Slower, or ➡️ About the same. |
+| 7. | **Draw the graph and show the whole report** | Both runs are drawn as bars of `█`, scaled to the fastest run (20 blocks = the fastest). The whole report ships as one pre-formatted block with aligned columns, emojis inside, and zero Markdown table syntax — nothing left for the model to rewrite. |
 
 ### Measure sequence
 
@@ -59,16 +74,6 @@ sequenceDiagram
     Model-->>You: Shows the whole report exactly as printed
     Note over You,API: The number in the tool output IS the answer — never ask the model for its own tok/s
 ```
-
-### What each step does
-
-1. **Send the prompt.** The standard test prompt — `write me a 300 world long paragraph about AI impact in future!` — is sent to `/v1/chat/completions` with `stream: true` and `max_tokens: 150`. The same prompt every time, so runs compare fairly.
-2. **Start the timer.** The clock starts the moment the request is sent.
-3. **Catch the first token.** The first token of **any kind** stops the first-token timer: answer text (`delta.content`), reasoning text (`delta.reasoning_content` / `delta.reasoning`), or a full message. A reasoning model streams its thinking first, so watching only the answer text leaves the time blank — that is what v1.2 did, and why the 18.15 run showed "n/a". See [Fix history](fix-history.md).
-4. **Count the tokens.** The counts come from the API's own `usage` object at the end of the stream (`prompt_tokens`, `completion_tokens`) — never estimated from the text. If the server does not return usage, the tool falls back to estimating ~1.33 tokens per word and says so in the output.
-5. **Divide tokens by seconds.** Tokens per second = completion tokens ÷ total time. Total time runs from request sent to stream finished.
-6. **Compare to the previous run.** The tool loads `tok-speed-history.json`, takes the newest run of the **same model**, and prints the delta in tok/s and in percent, with a verdict: 🚀 Faster!, 🐢 Slower, or ➡️ About the same.
-7. **Draw the graph and show the whole report.** Both runs are drawn as bars of `█`, scaled to the fastest run (20 blocks = the fastest). The whole report ships as one pre-formatted block with aligned columns, emojis inside, and zero Markdown table syntax — nothing left for the model to rewrite.
 
 ### Why 150 tokens
 
@@ -106,13 +111,15 @@ The comparison is always against the newest run of the **same model** — a run 
 
 These are not preferences. Each one cost a wrong number, a timeout, or a loop on the reference PC.
 
-- **Never ask the model for its own tok/s.** It hallucinates the number. The number in the tool output is the answer.
-- **Always use the same prompt.** The standard test prompt is the same every run, so the comparison means something. A different prompt is a different measurement.
-- **Always use the 150-token cap through the tool.** The full paragraph times out the MCP call. The cap is what makes the measurement finish inside the timeout.
-- **Compare only to the same model.** A 27B model and an 8B model are not comparable runs. The history comparison matches on model id for exactly this reason.
-- **Read the number, don't derive it.** Tokens per second comes from the API's usage counts divided by the measured time. Deriving it from the generated text (word count, reading time) is guessing.
-- **A slow first token is not a slow model.** Time to first token and tokens per second are different things. A 461-second first token with fast generation after it means the request was queued, not that the model is slow — see [Measured results](measured-results.md).
-- **The tool cannot report a past message's speed.** It always runs a fresh generation. A past message's tok/s only exists in LM Studio's own stats line for that message.
+| Rule | Why it exists |
+|---|---|
+| **Never ask the model for its own tok/s.** | It hallucinates the number. The number in the tool output is the answer. |
+| **Always use the same prompt.** | The standard test prompt is the same every run, so the comparison means something. A different prompt is a different measurement. |
+| **Always use the 150-token cap through the tool.** | The full paragraph times out the MCP call. The cap is what makes the measurement finish inside the timeout. |
+| **Compare only to the same model.** | A 27B model and an 8B model are not comparable runs. The history comparison matches on model id for exactly this reason. |
+| **Read the number, don't derive it.** | Tokens per second comes from the API's usage counts divided by the measured time. Deriving it from the generated text (word count, reading time) is guessing. |
+| **A slow first token is not a slow model.** | Time to first token and tokens per second are different things. A 461-second first token with fast generation after it means the request was queued, not that the model is slow — see [Measured results](measured-results.md). |
+| **The tool cannot report a past message's speed.** | It always runs a fresh generation. A past message's tok/s only exists in LM Studio's own stats line for that message. |
 
 ---
 
