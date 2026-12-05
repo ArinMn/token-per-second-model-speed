@@ -2,7 +2,11 @@
 
 [← Back to README](../README.md)
 
-The full speed report for TwIL-8B on the reference PC (RTX 3070 8 GB, 32 GB RAM), 2026-12-04 14:08 PST — 18.15 tok/s, compared to the previous 17.74 run. The v1.2 live chat test passed: the model showed this whole report, nothing dropped.
+*The full speed report for TwIL-8B on the reference PC (RTX 3070 8 GB, 32 GB RAM), 2026-12-04 14:08 PST.*
+
+## The answer in one line
+
+**18.15 tok/s** — up **+0.41 tok/s (+2.3%) 🚀 Faster!** on the previous 17.74 run. The v1.2 live chat test passed: the model showed this whole report, nothing dropped.
 
 Since v1.2, the tool prints the **entire report as one pre-formatted block** (inside a code fence) — numbers, comparison, bar graph — plus an instruction line telling the calling model to show the whole report exactly as printed. The block is the answer — the model copies it, it does not rewrite it. See [Fix history](fix-history.md) for why it is shaped this way.
 
