@@ -4,6 +4,18 @@
 
 What broke, what changed, and why the report looks the way it does — v1.1 → v1.3, server v1.1.3 → v1.1.6.
 
+## Summary — every fix at a glance
+
+| Version | Problem | Fix | Live proof |
+|---|---|---|---|
+| tok-speed v1.1 | Full 300-word generation (~400 tokens) timed out the MCP call | Cap the measured generation at 150 tokens | — (never verified in a live chat at the time) |
+| Server v1.1.4 / v1.1.5 | Tool waited 900 s; model looped retrying, wrongly claiming localhost:1234 was unreachable | Fail fast in 60 s with a clear error (restart the Local Server, do not keep retrying) | Direct command proved the server IS reachable and TwIL-8B IS loaded |
+| — | First token took 461.22 s; run returned 10.39 tok/s | Root cause found: queueing from the looping tool calls, not a broken API | Once the loop stopped, first token arrived in 6.48 s, speed 17.74 tok/s |
+| — | Broken run generated 5,467 tokens instead of 150 | PC's `tok-speed.py` was an old version without the cap; replaced with the capped version | v1.1 = 6,860 bytes |
+| tok-speed v1.2 + server v1.1.5 | Report was bare numbers | One pre-formatted block: emojis, aligned columns, comparison, bar graph, history file | 2026-12-04 14:08 PST: 18.15 tok/s, +0.41 (+2.3%) 🚀 Faster!, whole block shown exactly |
+| tok-speed v1.3 | 18.15 run showed time to first token "n/a" | Count the first token of any kind | 2026-12-04 14:17 PST: 16.06 tok/s, TTFT 2.38 s |
+| Server v1.1.6 | `measure_speed` was LM Studio-only (always `localhost:1234`) | Read the API URL from the `MODEL_TOOLS_SERVER` env var | Verified live in Bionic 1.2.4 build 8: 23.02 tok/s on voxtral-realtime-et. Issue #1 closed. |
+
 ---
 
 ## Why the report looks the way it does
