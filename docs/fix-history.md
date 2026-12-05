@@ -2,7 +2,7 @@
 
 [← Back to README](../README.md)
 
-What broke, what changed, and why the report looks the way it does — v1.1 → v1.3, server v1.1.3 → v1.1.5.
+What broke, what changed, and why the report looks the way it does — v1.1 → v1.3, server v1.1.3 → v1.1.6.
 
 ---
 
@@ -38,6 +38,14 @@ Real text color is not possible in LM Studio chat, so there is no colored text t
 
 The 18.15 run showed **time to first token: n/a**. v1.2 only watched the answer text (`delta.content`) for the first token, and TwIL-8B is a reasoning model — it streams its thinking tokens first, so the first token arrived as reasoning text and the timer never saw it. **v1.3 counts the first token of any kind**: answer text, reasoning text (`reasoning_content` / `reasoning`), or a full message. Verified against a mock server in reasoning-first and plain modes (reasoning-first captured 0.50 s where v1.2 would have shown "n/a"). Live test passed 2026-12-04 14:17 PST: 16.06 tok/s, time to first token 2.38 s — no longer "n/a". Confirmed again 14:23 PST: 16.02 tok/s, 2.23 s to first token. No LM Studio restart is needed for the script swap — the script is read fresh on every call.
 
+### v1.1.6 — the server works in Bionic too
+
+`measure_speed` was LM Studio-only: the server called `tok-speed.py` with no server argument, so it always used the default `http://localhost:1234`. Bionic's API is `http://localhost:1235`, so on Bionic the tool would have measured LM Studio's model — or failed if LM Studio was closed. **Server v1.1.6 reads the API URL from the `MODEL_TOOLS_SERVER` environment variable** (default `http://localhost:1234`, so existing LM Studio setups keep working unchanged) and passes it to `tok-speed.py` as `--server`. The `measure_speed` description and the timeout error are now host-neutral — they no longer say "LM Studio" where the host could be Bionic.
+
+Verified on the VM before shipping: syntax clean, MCP handshake returns version 1.1.6, `tools/list` returns both tools, and `measure_speed` passes the env var through to `tok-speed.py` (tested with a dummy port — the error named that port, proving the plumbing).
+
+`gguf_preflight` is **verified live in Bionic 1.2.4 build 8** (2026-12-04): after a full quit + relaunch of Bionic, the model called the tool on the TwIL-8B file and reproduced the entire pre-flight report exactly as printed — header, integrity, model details, VRAM math, KV table, all three profiles, warnings, footer. Nothing dropped. Same numbers as the LM Studio run. Bionic's config is `ng-mcp.json` (a `servers` array, different from LM Studio's `mcp.json`), and the entry sets `MODEL_TOOLS_SERVER` to `http://localhost:1235`. **First try failed** with "No MCP server named 'model-tools'" and a retry loop, because Bionic had not reloaded `ng-mcp.json` — fixed by a full quit (Task Manager check) + relaunch. `measure_speed` in Bionic is **still untested** — Issue #1 stays open.
+
 ---
 
 ## Fix history
@@ -52,6 +60,7 @@ The 18.15 run showed **time to first token: n/a**. v1.2 only watched the answer 
 | 2026-12-04 | Live test passed: **17.74 tok/s** (150 tokens, 8.45 s total, TTFT 6.48 s) | `measure_speed` verified working in a live LM Studio chat for the first time. |
 | 2026-12-04 | Report was bare numbers — Arin asked for colors, emojis, columns, and a graph comparing to the previous run | **tok-speed v1.2 + server v1.1.5:** one pre-formatted block with emojis, aligned columns, comparison to the previous run, bar graph, history in `tok-speed-history.json` (pre-seeded with the 17.74 run). Live test passed 2026-12-04 14:08 PST: **18.15 tok/s**, +0.41 (+2.3%) 🚀 Faster!, whole block shown exactly. |
 | 2026-12-04 | The 18.15 run showed time to first token "n/a" | TwIL-8B streams thinking tokens first; v1.2 only watched answer text. **tok-speed v1.3:** counts the first token of any kind. Verified against a mock server in reasoning-first and plain modes. Live test passed 2026-12-04 14:17 PST: 16.06 tok/s, TTFT 2.38 s. |
+| 2026-12-04 | `measure_speed` was LM Studio-only (always `localhost:1234`); Bionic's API is `localhost:1235` | **Server v1.1.6:** reads the API URL from the `MODEL_TOOLS_SERVER` env var (default `localhost:1234`) and passes `--server` to `tok-speed.py`; description and timeout error are host-neutral. `gguf_preflight` **verified live in Bionic 1.2.4 build 8** — entire report reproduced exactly. First try failed ("No MCP server named 'model-tools'") because Bionic had not reloaded `ng-mcp.json` — fixed by a full quit + relaunch. `measure_speed` in Bionic still untested (Issue #1 open). |
 
 ---
 
