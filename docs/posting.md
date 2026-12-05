@@ -11,7 +11,7 @@
 ```text
 token-per-second-model-speed/
 ├── README.md               ← this repo's front page (short, visual)
-├── model-tools-mcp.py      ← MCP server v1.1.5 (both tools)
+├── model-tools-mcp.py      ← MCP server v1.1.6 (both tools)
 ├── tok-speed.py            ← speed measurement v1.3 (150-token cap, history, graph)
 ├── tok-speed-history.json  ← previous runs (pre-seeded with the 17.74 run)
 └── docs/
@@ -32,7 +32,7 @@ GitHub renders the Mermaid diagrams, tables, and callouts in these files nativel
 
 | # | Check | Detail |
 |---|---|---|
-| 1. | Copy the two `.py` files in unchanged | They are the verified versions, byte for byte (`tok-speed.py` 11,889 bytes, `model-tools-mcp.py` 12,843 bytes). Verify with `md5sum` against the sources. |
+| 1. | Copy the two `.py` files in unchanged | They are the verified versions, byte for byte (`tok-speed.py` 11,889 bytes, `model-tools-mcp.py` 13,552 bytes). Verify with `md5sum` against the sources. |
 | 2. | Keep the README short | The detail lives in `docs/`, linked from the README. Do not paste the full troubleshooting table back into the README. |
 | 3. | Publish only the `model-tools` entry from `mcp.json` | A full working `mcp.json` contains other servers and, in at least one case on the reference PC, an authorization token in a header. Never commit a full `mcp.json`, a token, or any other credential. |
 | 4. | Example user path | Replace the example user path (`<you>`) in the install docs with your own Windows user folder if you are not the reference user — or keep it as the worked example and add your own path alongside. |
