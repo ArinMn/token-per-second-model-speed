@@ -59,6 +59,27 @@ Full report, standard 300-word prompt ("write me a 300 world long paragraph abou
 
 Run history (TwIL-8B): 17.74 → 18.15 → 16.06 → 16.02 → **20.45 tok/s**.
 
+## `measure_speed` verified in Bionic — 23.02 tok/s on voxtral-realtime-et (2026-12-04)
+
+Bionic 1.2.4 build 8, server v1.1.6, Bionic's local API on `localhost:1235` (via the `MODEL_TOOLS_SERVER` env var). First measurement for this model — no previous run yet, so no comparison.
+
+```text
+--- RESULT ----------------------------------------------------
+⚡ SPEED TEST — voxtral-realtime-et
+============================================================
+  Prompt tokens:       520
+  Completion tokens:   150
+  Total time:          6.52 s
+  Time to 1st token:   2.18 s
+  Tokens per second:   23.02 tok/s
+------------------------------------------------------------
+📊 COMPARED TO PREVIOUS RUN
+  No previous run yet — this is the first measurement.
+============================================================
+```
+
+This confirms `measure_speed` works in Bionic and correctly uses Bionic's API (`localhost:1235`), not LM Studio's (`localhost:1234`). Both tools are now verified in Bionic 1.2.4 build 8.
+
 ## The broken run — 10.39 tok/s is NOT the model's speed
 
 The run before the verified ones returned **10.39 tok/s** (5,467 completion tokens, 526.30 s total, time to first token **461.22 s**). Do not quote that number as the model's speed. Here is why:
