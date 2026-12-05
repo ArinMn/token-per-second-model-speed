@@ -129,9 +129,69 @@ C:\Users\<you>\.lmstudio\
 
 **3. Fully quit and relaunch LM Studio** (close the window **and** right-click the tray icon → Quit).
 
-Using Bionic, DSH, OpenCode, or another host? Add the same stdio entry to that host's MCP config — the server file is the same — and set `MODEL_TOOLS_SERVER` in the entry's `env` to that host's API URL (`http://localhost:1235` for Bionic). Bionic's config is `ng-mcp.json`, which uses a `servers` array (different from LM Studio's `mcp.json` object format), and Bionic only reads it at startup — fully quit and relaunch Bionic after adding the entry. See the [Works with](#works-with) table above. `gguf_preflight` and `measure_speed` are both verified in Bionic 1.2.4 build 8 (2026-12-04) — `measure_speed` measured 23.02 tok/s on voxtral-realtime-et, via Bionic's API on `localhost:1235`.
+Using Bionic, DSH, OpenCode, or another host? Add the same stdio entry to that host's MCP config — the server file is the same — and set `MODEL_TOOLS_SERVER` in the entry's `env` to that host's API URL (`http://localhost:1235` for Bionic). See the [Works with](#works-with) table above. Full Bionic setup (ng-mcp.json, restart rules, test): [Bionic setup](#bionic-setup).
 
 Full install, restart rules, and command-line use: [docs/install.md](docs/install.md).
+
+---
+
+## Bionic setup
+
+Bionic 1.2.4 build 8 is the latest version tested — **both** tools are confirmed live there. MCPs and skills are **not shared** between LM Studio and Bionic: each app has its own config (LM Studio: `mcp.json`; Bionic: `ng-mcp.json`), so the server must be added to Bionic separately.
+
+**1. Put the same three files in LM Studio's own folder.**
+
+```text
+C:\Users\<you>\.lmstudio\
+├── model-tools-mcp.py      ← MCP server v1.1.6
+├── tok-speed.py            ← speed measurement v1.3
+└── tok-speed-history.json  ← previous runs (pre-seeded with the 17.74 run)
+```
+
+The server file is the same one LM Studio uses. Server v1.1.6 reads the API server from the `MODEL_TOOLS_SERVER` environment variable (default `http://localhost:1234` for LM Studio) and passes it to `tok-speed.py` — so set it in the Bionic entry below instead of editing any file.
+
+**2. Add the server to Bionic's `ng-mcp.json`** — in `.lmstudio\apps\bionic\.internal\`.
+
+Bionic's config uses a `servers` **array** (different from LM Studio's `mcp.json` object). Add this entry to the array, with the full Python path as the command and the server path in **forward slashes**:
+
+```json
+{
+  "name": "model-tools",
+  "description": "Check a GGUF before loading it and measure real tok/s — pre-flight load profiles and speed measurement for the local model.",
+  "enabled": true,
+  "connection": {
+    "type": "stdio",
+    "command": "C:\\Python315\\python.exe",
+    "args": ["C:/Users/<you>/.lmstudio/model-tools-mcp.py"],
+    "env": {
+      "MODEL_TOOLS_SERVER": "http://localhost:1235"
+    }
+  },
+  "id": "<generate a new UUID>"
+}
+```
+
+> [!NOTE]
+> The `id` must be a unique UUID — generate one (PowerShell: `[guid]::NewGuid()`; Python: `uuid.uuid4()`). The `env` entry sets the API server to Bionic's `localhost:1235` — that is what makes `measure_speed` talk to Bionic's API instead of LM Studio's `localhost:1234`. `gguf_preflight` needs no API, so it works in Bionic as-is. Use the full Python path as the command — the same pattern Bionic's other servers use — because bare `python` may not be visible in Bionic's environment.
+
+**3. Fully quit and relaunch Bionic.** Bionic only reads `ng-mcp.json` at startup: close the window **and** check Task Manager for a running Bionic process, then relaunch it. Check the server is listed and enabled in Bionic's MCP settings before testing.
+
+**4. Test both tools in a Bionic chat:**
+
+```text
+Show me all three load profiles in full — A Safe, B Optimal, and C Max — don't pick just one: C:/Users/<you>/.lmstudio/models/<publisher>/<model>/<file>.gguf
+```
+
+```text
+Use the measure_speed tool to measure the speed of the model currently loaded in Bionic, and report the result exactly as the tool returns it.
+```
+
+**Verified 2026-12-04, Bionic 1.2.4 build 8:**
+- `gguf_preflight` — the model called the tool on the TwIL-8B file and reproduced the **entire** pre-flight report exactly as printed — header, integrity (GGUF v3, 363 tensors), model details, VRAM math, KV cache table, all three profiles, the black-screen warnings, and the footer. Nothing dropped. Same numbers as the LM Studio run (VRAM 8,192 MB, RAM 32,705 MB, Q5_K_S, 40 layers).
+- `measure_speed` — **23.02 tok/s** on voxtral-realtime-et (150 completion tokens, 6.52 s total, time to 1st token 2.18 s, first run — no previous run yet), via Bionic's API on `localhost:1235`. This confirms the tool uses Bionic's API, not LM Studio's.
+
+> [!WARNING]
+> If Bionic says **"No MCP server named 'model-tools'"** and the model loops retrying, Bionic has not reloaded `ng-mcp.json` — the file was replaced while Bionic was still running. Stop the looping chat (start a fresh one), fully quit Bionic, relaunch, and check the server is listed and enabled before retrying. Full detail: [Troubleshooting](docs/troubleshooting.md).
 
 ---
 
