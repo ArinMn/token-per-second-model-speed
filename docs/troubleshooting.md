@@ -25,6 +25,7 @@ Every common failure and its exact fix.
 | LM Studio cannot start the server, but PowerShell runs Python fine | Bare `python` is not visible in LM Studio's environment | Use the full Python path as the `command` in `mcp.json`, the same pattern as a full-path `uvx.exe` entry. |
 | The speed is far lower than LM Studio's stats line showed | Different measurement | The tool runs a fresh 150-token API generation; LM Studio's stats line is the speed of a chat message already generated. Same model, different prompt, different context — compare runs made by the tool, not the tool against the stats line. |
 | The tool works in LM Studio but not in Bionic | `measure_speed` calls `localhost:1234`; Bionic's API is `localhost:1235` | Change the server URL in `tok-speed.py` (`--server http://localhost:1235`, or edit `DEFAULT_SERVER`). The MCP entry itself is the same. Bionic `measure_speed` is untested — only LM Studio is ✅ tested live. |
+| Model crashes on load, or the whole system crashes (black screen / freeze) right after loading a model | The model was downloaded from **LM Studio Community** — those downloads get corrupted with LM Studio (LM Studio 0.4.30 Build 1 has a bug with lmstudio-community models) and crash the system on load | The speed tool cannot fix a corrupted Community download. Re-download the **same model from Hugging Face directly from the publisher** (bartowski, Unsloth, ISTA-DASLab, HauhauCS, whitight, webAI-Official, etc.). Never use LM Studio Community for downloads. |
 
 ---
 
