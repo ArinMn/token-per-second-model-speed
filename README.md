@@ -23,13 +23,13 @@ This is **not LM Studio-only** — but be precise about which piece works where.
 | Host | Status |
 |---|---|
 | **LM Studio** | ✅ Tested — confirmed live in chat |
-| **Bionic** | ✅ Tested for `gguf_preflight` — confirmed live in Bionic 1.2.4 build 8 (2026-12-04); `measure_speed` in Bionic still untested (see [Issue #1](https://github.com/ArinMn/token-per-second-model-speed/issues/1)) |
+| **Bionic** | ✅ Tested — `gguf_preflight` confirmed live in Bionic 1.2.4 build 8 (2026-12-04); `measure_speed` ✅ Tested in Bionic 1.2.4 build 8 (2026-12-04) — **23.02 tok/s** on voxtral-realtime-et, first run |
 | **DSH** | Should work — standard MCP; set `MODEL_TOOLS_SERVER` to the host's API for `measure_speed` |
 | **OpenCode** | Should work — standard MCP; set `MODEL_TOOLS_SERVER` to the host's API for `measure_speed` |
 | **Claude Desktop** | Should work — standard MCP; set `MODEL_TOOLS_SERVER` to the host's API for `measure_speed` |
 | **Cursor, Cline, Continue, VS Code, Zed, Windsurf** | Should work — standard MCP; set `MODEL_TOOLS_SERVER` to the host's API for `measure_speed` |
 
-LM Studio is the only host tested live for `measure_speed`. `gguf_preflight` is tested live in LM Studio and in Bionic 1.2.4 build 8. The others use the same protocol, so the same stdio entry works there too — with the API URL set through `MODEL_TOOLS_SERVER`. Bionic runs inside LM Studio's own Electron process, so it shares the same MCP runtime.
+`measure_speed` is tested live in LM Studio and in Bionic 1.2.4 build 8 — 23.02 tok/s on voxtral-realtime-et (2026-12-04), via Bionic's API on `localhost:1235`. `gguf_preflight` is tested live in LM Studio and in Bionic 1.2.4 build 8. The others use the same protocol, so the same stdio entry works there too — with the API URL set through `MODEL_TOOLS_SERVER`. Bionic runs inside LM Studio's own Electron process, so it shares the same MCP runtime.
 
 ## What it does
 
@@ -129,7 +129,7 @@ C:\Users\<you>\.lmstudio\
 
 **3. Fully quit and relaunch LM Studio** (close the window **and** right-click the tray icon → Quit).
 
-Using Bionic, DSH, OpenCode, or another host? Add the same stdio entry to that host's MCP config — the server file is the same — and set `MODEL_TOOLS_SERVER` in the entry's `env` to that host's API URL (`http://localhost:1235` for Bionic). Bionic's config is `ng-mcp.json`, which uses a `servers` array (different from LM Studio's `mcp.json` object format), and Bionic only reads it at startup — fully quit and relaunch Bionic after adding the entry. See the [Works with](#works-with) table above. `gguf_preflight` is verified in Bionic 1.2.4 build 8 (2026-12-04); `measure_speed` in Bionic is still untested.
+Using Bionic, DSH, OpenCode, or another host? Add the same stdio entry to that host's MCP config — the server file is the same — and set `MODEL_TOOLS_SERVER` in the entry's `env` to that host's API URL (`http://localhost:1235` for Bionic). Bionic's config is `ng-mcp.json`, which uses a `servers` array (different from LM Studio's `mcp.json` object format), and Bionic only reads it at startup — fully quit and relaunch Bionic after adding the entry. See the [Works with](#works-with) table above. `gguf_preflight` and `measure_speed` are both verified in Bionic 1.2.4 build 8 (2026-12-04) — `measure_speed` measured 23.02 tok/s on voxtral-realtime-et, via Bionic's API on `localhost:1235`.
 
 Full install, restart rules, and command-line use: [docs/install.md](docs/install.md).
 
